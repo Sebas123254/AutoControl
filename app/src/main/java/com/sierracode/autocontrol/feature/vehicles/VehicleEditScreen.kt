@@ -288,6 +288,7 @@ fun VehicleEditScreen(
     vm: VehicleEditViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
+    val savedToastText = stringResource(R.string.vehicles_saved_toast)
     val focusManager = LocalFocusManager.current
 
     val photoUri by vm.photoUri.collectAsStateWithLifecycle()
@@ -706,7 +707,7 @@ fun VehicleEditScreen(
             Button(
                 onClick = {
                     vm.save(context) {
-                        Toast.makeText(context, context.getString(R.string.vehicles_saved_toast), Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, savedToastText, Toast.LENGTH_SHORT).show()
                         onDone()
                     }
                 },

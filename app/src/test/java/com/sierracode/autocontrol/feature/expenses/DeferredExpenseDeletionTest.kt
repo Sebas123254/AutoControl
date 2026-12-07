@@ -1,12 +1,14 @@
 package com.sierracode.autocontrol.feature.expenses
 
 import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModelStore
 import com.sierracode.autocontrol.data.local.dao.CategoryTotalRow
 import com.sierracode.autocontrol.data.local.entity.*
 import com.sierracode.autocontrol.data.repository.AttachmentRepository
 import com.sierracode.autocontrol.data.repository.CategoryRepository
 import com.sierracode.autocontrol.data.repository.ExpenseDeletionSnapshot
 import com.sierracode.autocontrol.data.repository.ExpenseRepository
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -75,7 +77,7 @@ class DeferredExpenseDeletionTest {
     fun `seleccion y borrado diferido oculta items y permite deshacer sin tocar el repositorio`() = runTest {
         val fakeRepo = FakeExpenseRepository()
         val savedStateHandle = SavedStateHandle()
-        val vm = ExpensesViewModel(fakeRepo, FakeAttachmentRepository(), FakeCategoryRepository(), savedStateHandle)
+        val vm = ExpensesViewModel(fakeRepo, FakeAttachmentRepository(), FakeCategoryRepository(), savedStateHandle, CoroutineScope(testDispatcher))
 
         // 1. Iniciar modo selección y seleccionar IDs
         vm.enterSelectionMode("exp_1")
@@ -108,7 +110,7 @@ class DeferredExpenseDeletionTest {
     fun `confirmar borrado diferido llama a deleteMultiple en el repositorio`() = runTest {
         val fakeRepo = FakeExpenseRepository()
         val savedStateHandle = SavedStateHandle()
-        val vm = ExpensesViewModel(fakeRepo, FakeAttachmentRepository(), FakeCategoryRepository(), savedStateHandle)
+        val vm = ExpensesViewModel(fakeRepo, FakeAttachmentRepository(), FakeCategoryRepository(), savedStateHandle, CoroutineScope(testDispatcher))
 
         vm.enterSelectionMode("exp_10")
         testDispatcher.scheduler.advanceUntilIdle()
@@ -123,10 +125,32 @@ class DeferredExpenseDeletionTest {
     }
 
     @Test
+    fun `onCleared confirma los borrados pendientes sin bloquear`() = runTest {
+        val fakeRepo = FakeExpenseRepository()
+        val vm = ExpensesViewModel(
+            fakeRepo,
+            FakeAttachmentRepository(),
+            FakeCategoryRepository(),
+            SavedStateHandle(),
+            CoroutineScope(testDispatcher)
+        )
+        vm.enterSelectionMode("exp_pending")
+        testDispatcher.scheduler.advanceUntilIdle()
+        vm.startDeferredDelete()
+
+        val store = ViewModelStore()
+        store.put("expenses", vm)
+        store.clear()
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        assertEquals(listOf("exp_pending"), fakeRepo.deletedIds)
+    }
+
+    @Test
     fun `enterSelectionMode actualiza isSelectionMode a true de forma reactiva sin reiniciar ViewModel`() = runTest {
         val fakeRepo = FakeExpenseRepository()
         val savedStateHandle = SavedStateHandle()
-        val vm = ExpensesViewModel(fakeRepo, FakeAttachmentRepository(), FakeCategoryRepository(), savedStateHandle)
+        val vm = ExpensesViewModel(fakeRepo, FakeAttachmentRepository(), FakeCategoryRepository(), savedStateHandle, CoroutineScope(testDispatcher))
 
         assertFalse(vm.isSelectionMode.value)
         assertTrue(vm.selectedIds.value.isEmpty())

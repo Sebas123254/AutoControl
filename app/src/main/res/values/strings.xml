@@ -219,6 +219,8 @@
     <string name="expenses_filter_categories_count">Categorías (%1$d)</string>
     <string name="expenses_filter_clear">Limpiar filtros</string>
     <string name="expenses_default_name">Gasto</string>
+    <string name="expenses_other_category">Otro · %1$s</string>
+    <string name="image_unavailable">Imagen no disponible</string>
     <string name="expenses_delete_title">Eliminar gastos</string>
     <string name="expenses_delete_desc">Se eliminarán también sus recibos. Esta acción no se puede deshacer.</string>
     <string name="expenses_deleted_success">%1$d gasto(s) eliminado(s)</string>
@@ -434,6 +436,8 @@
     <string name="goals_sort_amount">Monto estimado</string>
     <string name="goals_detail_title">Detalle del Objetivo</string>
     <string name="goals_priority">Prioridad %1$s</string>
+    <string name="goal_more_details">Más detalles (opcional)</string>
+    <string name="goal_less_details">Menos detalles</string>
     <string name="goals_estimated_cost">Costo estimado:</string>
     <string name="goals_real_cost">Costo real:</string>
     <string name="goals_status_completed">¡COMPRADO!</string>

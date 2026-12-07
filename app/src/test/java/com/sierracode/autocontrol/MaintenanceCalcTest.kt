@@ -1,6 +1,7 @@
 package com.sierracode.autocontrol.domain.calc
 
 import org.junit.jupiter.api.Assertions.*
+import java.time.LocalDate
 import org.junit.jupiter.api.Test
 
 class MaintenanceCalcTest {
@@ -29,6 +30,21 @@ class MaintenanceCalcTest {
             currentOdometer = 11000, todayEpochDay = 100, lastOdometer = 10000, intervalKm = 5000, lastDateEpochDay = null, intervalMonths = null
         )
         assertEquals(Urgency.OK, status.urgency)
+    }
+
+    @Test
+    fun `calcula meses calendario reales en mantenimiento`() {
+        val status = evaluateSchedule(
+            currentOdometer = 0,
+            todayEpochDay = LocalDate.of(2025, 2, 25).toEpochDay(),
+            lastOdometer = null,
+            intervalKm = null,
+            lastDateEpochDay = LocalDate.of(2025, 2, 1).toEpochDay(),
+            intervalMonths = 1
+        )
+
+        assertEquals(4L, status.byDate)
+        assertEquals(Urgency.SOON, status.urgency)
     }
 
     @Test

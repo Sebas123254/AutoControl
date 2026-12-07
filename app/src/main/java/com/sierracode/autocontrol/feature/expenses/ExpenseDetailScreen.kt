@@ -170,7 +170,7 @@ fun ExpenseDetailScreen(
     val expense = currentState.expense
     val isFuelOrMaint = expense.type == "FUEL" || expense.type == "MAINTENANCE"
     val displayTitle = if (expense.customCategoryName != null) {
-        "Otro · ${expense.customCategoryName}"
+        stringResource(R.string.expenses_other_category, expense.customCategoryName)
     } else {
         expense.description ?: stringResource(R.string.expenses_default_name)
     }
@@ -416,7 +416,7 @@ fun ExpenseDetailScreen(
                             )
                         } else {
                             Text(
-                                text = "Imagen no disponible",
+                                text = stringResource(R.string.image_unavailable),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.error
                             )

@@ -15,7 +15,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -84,16 +84,17 @@ fun DocumentsScreen(
 
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    val context = LocalContext.current
 
     val undoLabel = stringResource(R.string.action_undo)
+    val deletedMessageTemplate = stringResource(R.string.docs_deleted)
+    val messageLocale = LocalConfiguration.current.locales[0]
 
     var docMenuTarget by remember { mutableStateOf<DocumentEntity?>(null) }
 
     val deleteWithUndo: (DocumentEntity) -> Unit = { doc ->
         scope.launch {
             vm.deleteDeferred(doc.id)
-            val msg = context.getString(R.string.docs_deleted, doc.name)
+            val msg = String.format(messageLocale, deletedMessageTemplate, doc.name)
             val result = snackbarHostState.showSnackbar(
                 message = msg,
                 actionLabel = undoLabel,

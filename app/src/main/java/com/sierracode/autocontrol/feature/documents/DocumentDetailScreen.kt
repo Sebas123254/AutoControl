@@ -85,6 +85,7 @@ fun DocumentDetailScreen(
 ) {
     val rawDoc by vm.document.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val openDocumentLabel = stringResource(R.string.doc_detail_open)
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -325,7 +326,7 @@ fun DocumentDetailScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         } else {
-                            Text("Imagen no disponible", color = MaterialTheme.colorScheme.error)
+                            Text(stringResource(R.string.image_unavailable), color = MaterialTheme.colorScheme.error)
                         }
                     }
                 }
@@ -375,7 +376,7 @@ fun DocumentDetailScreen(
                                         }
                                         try {
                                             context.startActivity(
-                                                Intent.createChooser(intent, context.getString(R.string.doc_detail_open))
+                                                Intent.createChooser(intent, openDocumentLabel)
                                             )
                                         } catch (e: Exception) {
                                             e.printStackTrace()

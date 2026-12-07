@@ -25,6 +25,7 @@ import androidx.lifecycle.viewModelScope
 import com.sierracode.autocontrol.R
 import com.sierracode.autocontrol.core.format.formatDate
 import com.sierracode.autocontrol.core.format.formatMoneyCents
+import com.sierracode.autocontrol.core.format.localizedPriority
 import com.sierracode.autocontrol.core.format.formatMoneyCentsWithCode
 import com.sierracode.autocontrol.core.ui.LocalAppConfig
 import com.sierracode.autocontrol.core.ui.components.CurrencyField
@@ -133,7 +134,7 @@ fun GoalDetailScreen(
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     AssistChip(
                         onClick = { },
-                        label = { Text(stringResource(R.string.goals_priority, goal.priority)) }
+                        label = { Text(stringResource(R.string.goals_priority, localizedPriority(goal.priority))) }
                     )
                     if (categoryName != null) {
                         AssistChip(

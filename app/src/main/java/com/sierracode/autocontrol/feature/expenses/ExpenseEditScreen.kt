@@ -320,6 +320,7 @@ fun ExpenseEditScreen(
     var cameraUri by remember { mutableStateOf<Uri?>(null) }
 
     val context = LocalContext.current
+    val customCategoryError = stringResource(R.string.expense_custom_category_err)
     val focusManager = LocalFocusManager.current
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -428,7 +429,7 @@ fun ExpenseEditScreen(
                     readOnly = true,
                     label = { Text(stringResource(R.string.expense_edit_category)) },
                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-                    modifier = Modifier.menuAnchor().fillMaxWidth()
+                    modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable).fillMaxWidth()
                 )
                 ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
                     categories.forEach { category ->
@@ -447,10 +448,10 @@ fun ExpenseEditScreen(
                     label = { Text(stringResource(R.string.expense_custom_category_label)) },
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, keyboardType = KeyboardType.Text, imeAction = ImeAction.Next),
                     keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
-                    isError = vm.error == context.getString(R.string.expense_custom_category_err),
+                    isError = vm.error == customCategoryError,
                     supportingText = {
-                        if (vm.error == context.getString(R.string.expense_custom_category_err)) {
-                            Text(context.getString(R.string.expense_custom_category_err))
+                        if (vm.error == customCategoryError) {
+                            Text(customCategoryError)
                         }
                     },
                     modifier = Modifier.fillMaxWidth()
@@ -557,7 +558,7 @@ fun ExpenseEditScreen(
             }
 
             vm.error?.let {
-                if (it != context.getString(R.string.expense_custom_category_err)) {
+                if (it != customCategoryError) {
                     Text(text = it, color = MaterialTheme.colorScheme.error)
                 }
             }

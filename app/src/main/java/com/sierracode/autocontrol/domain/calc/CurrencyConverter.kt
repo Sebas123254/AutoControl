@@ -1,6 +1,7 @@
 package com.sierracode.autocontrol.domain.calc
 
 import java.math.BigDecimal
+import com.sierracode.autocontrol.data.local.entity.GoalEntity
 import java.math.RoundingMode
 
 object CurrencyConverter {
@@ -15,4 +16,10 @@ object CurrencyConverter {
             .setScale(0, RoundingMode.HALF_UP)
             .toLong()
     }
+
+    fun convertGoalAmounts(goal: GoalEntity, multiplier: BigDecimal): GoalEntity = goal.copy(
+        estimatedCents = convertCents(goal.estimatedCents, multiplier),
+        estimatedMaxCents = goal.estimatedMaxCents?.let { convertCents(it, multiplier) },
+        savedCents = convertCents(goal.savedCents, multiplier)
+    )
 }

@@ -40,6 +40,8 @@ import androidx.lifecycle.viewModelScope
 import com.sierracode.autocontrol.R
 import com.sierracode.autocontrol.core.format.formatDate
 import com.sierracode.autocontrol.core.format.formatMoneyCents
+import com.sierracode.autocontrol.core.format.localizedCategoryName
+import com.sierracode.autocontrol.core.di.AppScope
 import com.sierracode.autocontrol.core.ui.components.EmptyStateCard
 import com.sierracode.autocontrol.core.ui.components.showUndoSnackbar
 import com.sierracode.autocontrol.data.local.entity.ExpenseEntity
@@ -48,6 +50,7 @@ import com.sierracode.autocontrol.data.repository.CategoryRepository
 import com.sierracode.autocontrol.data.repository.ExpenseRepository
 import com.sierracode.autocontrol.domain.calc.*
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.*
@@ -63,7 +66,8 @@ class ExpensesViewModel @Inject constructor(
     private val expenseRepo: ExpenseRepository,
     private val attachmentRepo: AttachmentRepository,
     categoryRepo: CategoryRepository,
-    private val savedStateHandle: SavedStateHandle
+    private val savedStateHandle: SavedStateHandle,
+    @AppScope private val appScope: CoroutineScope
 ) : ViewModel() {
     private val vehicleIdFlow = MutableStateFlow<String?>(null)
 
@@ -214,11 +218,13 @@ class ExpensesViewModel @Inject constructor(
         super.onCleared()
         val pending = pendingDeleteIdsFlow.value.toList()
         if (pending.isNotEmpty()) {
-            kotlinx.coroutines.runBlocking {
+            appScope.launch {
                 try {
                     expenseRepo.deleteMultiple(pending)
+                } catch (ce: kotlinx.coroutines.CancellationException) {
+                    throw ce
                 } catch (e: Exception) {
-                    // Ignorar al salir
+                    android.util.Log.e("ExpensesViewModel", "No se pudieron confirmar los gastos pendientes", e)
                 }
             }
         }
@@ -324,7 +330,7 @@ fun ExpensesScreen(
                     ) {
                         Checkbox(checked = isChecked, onCheckedChange = null)
                         Spacer(Modifier.width(8.dp))
-                        Text(cat.name)
+                        Text(localizedCategoryName(cat.id, cat.name))
                     }
                 }
                 Spacer(Modifier.height(16.dp))
@@ -543,7 +549,7 @@ fun ExpenseRow(
     } else Modifier
 
     val displayTitle = if (expense.customCategoryName != null) {
-        "Otro · ${expense.customCategoryName}"
+        stringResource(R.string.expenses_other_category, expense.customCategoryName)
     } else {
         expense.description ?: stringResource(R.string.expenses_default_name)
     }

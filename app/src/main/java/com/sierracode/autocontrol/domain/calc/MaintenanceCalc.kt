@@ -1,5 +1,7 @@
 package com.sierracode.autocontrol.domain.calc
 
+import java.time.LocalDate
+
 data class MaintenanceStatus(
     val byKm: Long?,          // km restantes; negativo si vencido
     val byDate: Long?,        // días restantes; negativo si vencido
@@ -22,7 +24,9 @@ fun evaluateSchedule(
     } else null
 
     val byDate = if (lastDateEpochDay != null && intervalMonths != null) {
-        val next = lastDateEpochDay + intervalMonths * 30L // aproximación; la UI usa LocalDate para precisión
+        val next = LocalDate.ofEpochDay(lastDateEpochDay)
+            .plusMonths(intervalMonths.toLong())
+            .toEpochDay()
         next - todayEpochDay
     } else null
 

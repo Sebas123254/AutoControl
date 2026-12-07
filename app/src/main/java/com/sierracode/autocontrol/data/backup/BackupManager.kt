@@ -475,6 +475,7 @@ private fun ExpenseDto.toEntity() = ExpenseEntity(
     establishment = establishment,
     paymentMethod = paymentMethod,
     notes = notes,
+    currencyCode = currencyCode,
     createdAt = createdAt,
     updatedAt = updatedAt
 )

@@ -16,7 +16,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -148,12 +148,13 @@ fun GoalsScreen(
 
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    val context = LocalContext.current
 
     val priorityAlta = stringResource(R.string.priority_alta)
     val priorityMedia = stringResource(R.string.priority_media)
     val priorityBaja = stringResource(R.string.priority_baja)
     val undoLabel = stringResource(R.string.action_undo)
+    val deletedMessageTemplate = stringResource(R.string.goal_deleted)
+    val messageLocale = LocalConfiguration.current.locales[0]
 
     val filterAllLabel = stringResource(R.string.goals_filter_all, state.countAll)
     val filterHighLabel = stringResource(R.string.goals_filter_count, priorityAlta, state.countHigh)
@@ -171,7 +172,7 @@ fun GoalsScreen(
     val deleteWithUndo: (GoalEntity) -> Unit = { goal ->
         scope.launch {
             vm.deleteGoal(goal.id)
-            val msg = context.getString(R.string.goal_deleted, goal.title)
+            val msg = String.format(messageLocale, deletedMessageTemplate, goal.title)
             snackbarHostState.showUndoSnackbar(
                 message = msg,
                 actionLabel = undoLabel

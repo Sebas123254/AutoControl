@@ -1,14 +1,15 @@
 package com.sierracode.autocontrol.data.repository
 
-import android.net.Uri
 import androidx.room.withTransaction
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
+import com.sierracode.autocontrol.core.util.FileUtils
 import com.sierracode.autocontrol.data.local.AutoControlDatabase
 import com.sierracode.autocontrol.data.local.dao.ExpenseDao
 import com.sierracode.autocontrol.data.local.entity.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
-import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -58,7 +59,8 @@ interface ExpenseRepository {
 @Singleton
 class ExpenseRepositoryImpl @Inject constructor(
     private val expenses: ExpenseDao,
-    private val db: AutoControlDatabase
+    private val db: AutoControlDatabase,
+    @param:ApplicationContext private val context: Context
 ) : ExpenseRepository {
 
     override fun observeByVehicle(id: String) = expenses.observeByVehicle(id)
@@ -150,19 +152,9 @@ class ExpenseRepositoryImpl @Inject constructor(
     }
 
     override fun purgeAttachmentFile(uriString: String?) {
-        if (uriString.isNullOrBlank()) return
-        withContext_noop {
-            try {
-                val path = Uri.parse(uriString).path
-                if (path != null) {
-                    val file = File(path)
-                    if (file.exists()) file.delete()
-                }
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
+        val file = FileUtils.getFile(context, uriString) ?: return
+        if (file.exists() && !file.delete()) {
+            android.util.Log.e("ExpenseRepository", "No se pudo eliminar el adjunto ${file.name}")
         }
     }
-
-    private inline fun withContext_noop(block: () -> Unit) = block()
 }

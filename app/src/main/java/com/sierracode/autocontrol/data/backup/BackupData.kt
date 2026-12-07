@@ -1,5 +1,6 @@
 package com.sierracode.autocontrol.data.backup
 
+import com.sierracode.autocontrol.data.local.AUTO_CONTROL_DATABASE_VERSION
 import kotlinx.serialization.Serializable
 
 sealed class BackupError(message: String) : Exception(message) {
@@ -27,7 +28,7 @@ data class BackupData(
     val goals: List<GoalDto> = emptyList()
 ) {
     companion object {
-        const val CURRENT_SCHEMA_VERSION = 10
+        const val CURRENT_SCHEMA_VERSION = AUTO_CONTROL_DATABASE_VERSION
     }
 }
 

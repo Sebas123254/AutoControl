@@ -33,11 +33,8 @@ class CurrencyRepositoryImpl @Inject constructor(
 
             // 3. Convertir Objetivos
             val goals = db.goalDao().getByVehicleOnce(vehicleId)
-            goals.forEach { g ->
-                db.goalDao().upsert(g.copy(
-                    estimatedCents = CurrencyConverter.convertCents(g.estimatedCents, multiplier),
-                    estimatedMaxCents = g.estimatedMaxCents?.let { CurrencyConverter.convertCents(it, multiplier) }
-                ))
+            goals.forEach { goal ->
+                db.goalDao().upsert(CurrencyConverter.convertGoalAmounts(goal, multiplier))
             }
 
             // 4. Actualizar el Vehículo

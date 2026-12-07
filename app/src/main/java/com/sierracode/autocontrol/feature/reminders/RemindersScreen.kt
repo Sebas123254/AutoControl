@@ -183,15 +183,15 @@ fun RemindersScreen(
     val items by vm.reminders.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    val context = androidx.compose.ui.platform.LocalContext.current
 
     val undoLabel = stringResource(R.string.action_undo)
+    val reminderDeletedMessage = stringResource(R.string.reminder_deleted)
 
     val deleteWithUndo: (ReminderEntity) -> Unit = { reminder ->
         scope.launch {
             vm.deleteReminder(reminder.id)
             snackbarHostState.showUndoSnackbar(
-                message = context.getString(R.string.reminder_deleted),
+                message = reminderDeletedMessage,
                 actionLabel = undoLabel
             ) {
                 vm.restoreReminder(reminder)

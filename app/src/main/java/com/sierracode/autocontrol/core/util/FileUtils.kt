@@ -14,14 +14,29 @@ object FileUtils {
         return dir
     }
 
+    fun deleteAttachments(context: Context) {
+        deleteFiles(getAttachmentsDir(context))
+    }
+
+    internal fun deleteFiles(directory: File) {
+        directory.listFiles()?.forEach { file ->
+            if (!file.delete()) {
+                throw IllegalStateException("No se pudo eliminar el archivo adjunto: ${file.name}")
+            }
+        }
+    }
+
     /**
      * Dado un nombre de archivo relativo (ej. img_123.jpg), devuelve el objeto File físico.
      */
-    fun getFile(context: Context, relativeFileName: String?): File? {
+    fun getFile(context: Context, relativeFileName: String?): File? =
+        getFile(getAttachmentsDir(context), relativeFileName)
+
+    internal fun getFile(attachmentsDir: File, relativeFileName: String?): File? {
         if (relativeFileName.isNullOrBlank()) return null
         // Si por compatibilidad viene con un path viejo, extraemos solo el nombre
         val fileName = relativeFileName.substringAfterLast("/")
-        return File(getAttachmentsDir(context), fileName)
+        return File(attachmentsDir, fileName)
     }
 
     /**

@@ -35,6 +35,7 @@ import com.sierracode.autocontrol.data.preferences.UnitSystem
 import com.sierracode.autocontrol.data.repository.CurrencyRepository
 import com.sierracode.autocontrol.data.repository.VehicleRepository
 import com.sierracode.autocontrol.data.backup.BackupManager
+import com.sierracode.autocontrol.core.util.FileUtils
 import com.sierracode.autocontrol.core.util.NumberParser
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -148,11 +149,7 @@ class SettingsViewModel @Inject constructor(
                 withContext(Dispatchers.IO) {
                     db.clearAllTables()
                     db.categoryDao().upsertAll(CategorySeed.all())
-                    context.filesDir.listFiles()?.forEach { file ->
-                        if (file.name.startsWith("img_") || file.name.startsWith("doc_")) {
-                            file.delete()
-                        }
-                    }
+                    FileUtils.deleteAttachments(context)
                 }
                 settings.setActiveVehicle(null)
                 onSuccess()
@@ -459,7 +456,7 @@ fun SettingsScreen(
                             trailingIcon = {
                                 ExposedDropdownMenuDefaults.TrailingIcon(expanded = showCurrencyMenu)
                             },
-                            modifier = Modifier.menuAnchor().fillMaxWidth()
+                            modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable).fillMaxWidth()
                         )
                         ExposedDropdownMenu(
                             expanded = showCurrencyMenu,

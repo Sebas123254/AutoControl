@@ -276,7 +276,7 @@ fun GoalEditScreen(onDone: () -> Unit, vm: GoalEditViewModel = hiltViewModel()) 
 
             if (!hasDetails) {
                 TextButton(onClick = { showMore = !showMore }) {
-                    Text(if (showMore) "Menos detalles" else "Más detalles (opcional)")
+                    Text(if (showMore) stringResource(R.string.goal_less_details) else stringResource(R.string.goal_more_details))
                 }
             }
 
@@ -297,7 +297,7 @@ fun GoalEditScreen(onDone: () -> Unit, vm: GoalEditViewModel = hiltViewModel()) 
                         readOnly = true,
                         label = { Text(stringResource(R.string.goals_field_category)) },
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expandedCat) },
-                        modifier = Modifier.menuAnchor().fillMaxWidth()
+                        modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable).fillMaxWidth()
                     )
                     ExposedDropdownMenu(expanded = expandedCat, onDismissRequest = { expandedCat = false }) {
                         cats.forEach { c ->

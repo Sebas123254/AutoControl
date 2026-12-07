@@ -7,6 +7,8 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import com.sierracode.autocontrol.data.local.dao.*
 import com.sierracode.autocontrol.data.local.entity.*
 
+const val AUTO_CONTROL_DATABASE_VERSION = 11
+
 @Database(
     entities = [
         VehicleEntity::class, CategoryEntity::class, ExpenseEntity::class,
@@ -14,7 +16,7 @@ import com.sierracode.autocontrol.data.local.entity.*
         MaintenanceScheduleEntity::class, DocumentEntity::class,
         AttachmentEntity::class, ReminderEntity::class, GoalEntity::class
     ],
-    version = 11,
+    version = AUTO_CONTROL_DATABASE_VERSION,
     exportSchema = true
 )
 abstract class AutoControlDatabase : RoomDatabase() {

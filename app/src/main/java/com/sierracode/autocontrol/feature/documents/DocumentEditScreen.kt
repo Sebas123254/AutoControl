@@ -270,7 +270,7 @@ fun DocumentEditScreen(
                     label = { Text(stringResource(R.string.doc_edit_type_label)) },
                     placeholder = { Text(stringResource(R.string.doc_edit_type_placeholder)) },
                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expandedType) },
-                    modifier = Modifier.menuAnchor().fillMaxWidth()
+                    modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable).fillMaxWidth()
                 )
                 ExposedDropdownMenu(expanded = expandedType, onDismissRequest = { expandedType = false }) {
                     val types = listOf(

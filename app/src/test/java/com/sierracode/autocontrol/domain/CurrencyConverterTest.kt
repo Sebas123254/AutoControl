@@ -1,5 +1,6 @@
 package com.sierracode.autocontrol.domain.calc
 
+import com.sierracode.autocontrol.data.local.entity.GoalEntity
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import java.math.BigDecimal
@@ -20,6 +21,23 @@ class CurrencyConverterTest {
         val backToMxnCents = CurrencyConverter.convertCents(usdCents, rate)
 
         assertEquals(originalCents, backToMxnCents)
+    }
+
+    @Test
+    fun `convierte el ahorro y estimados del objetivo`() {
+        val goal = GoalEntity(
+            vehicleId = "vehicle",
+            title = "Repair",
+            estimatedCents = 100_000,
+            estimatedMaxCents = 120_000,
+            savedCents = 25_000
+        )
+
+        val converted = CurrencyConverter.convertGoalAmounts(goal, BigDecimal("0.5"))
+
+        assertEquals(50_000L, converted.estimatedCents)
+        assertEquals(60_000L, converted.estimatedMaxCents)
+        assertEquals(12_500L, converted.savedCents)
     }
 
     @Test
